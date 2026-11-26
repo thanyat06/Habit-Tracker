@@ -1,0 +1,74 @@
+<div class="app-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-stars"></i>
+      </div>
+      <h2>HabitFlow</h2>
+    </div>
+
+    <p class="menu-heading">MENU</p>
+
+    <nav>
+
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <i class="bi bi-grid"></i>
+        Dashboard
+      </a>
+
+      <a routerLink="/habits" routerLinkActive="active">
+        <i class="bi bi-list-check"></i>
+        My Habits
+      </a>
+
+      <a routerLink="/daily-tracking" routerLinkActive="active">
+        <i class="bi bi-calendar-check"></i>
+        Daily Tracking
+      </a>
+
+      <a routerLink="/history" routerLinkActive="active">
+        <i class="bi bi-clock-history"></i>
+        History
+      </a>
+
+      <a routerLink="/analytics" routerLinkActive="active">
+        <i class="bi bi-graph-up"></i>
+        Analytics
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button (click)="logout()">
+        <i class="bi bi-box-arrow-left"></i>
+        Logout
+      </button>
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <p class="topbar-label">YOUR PERSONAL SPACE</p>
+        <h3>Build better habits.</h3>
+      </div>
+
+      <div class="profile">
+        <i class="bi bi-person-circle"></i>
+        <span>Admin</span>
+      </div>
+
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>
