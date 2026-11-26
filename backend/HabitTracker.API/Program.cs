@@ -1,13 +1,27 @@
 using System.Text;
-
 using HabitTracker.API.Services;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using HabitTracker.API.Data;
+using HabitTracker.API.Repositories;
+using HabitTracker.API.Repositories.Interfaces;
+
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+
+// Database configuration
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Habit repository and service
+builder.Services.AddScoped<IHabitRepository, HabitRepository>();
+builder.Services.AddScoped<HabitService>();
+
 builder.Services.AddOpenApi();
 
 // Authentication service
