@@ -1,0 +1,308 @@
+
+<div class="habit-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="page-label">YOUR ROUTINE</span>
+      <h1>My Habits</h1>
+      <p>Small steps every day lead to big changes.</p>
+    </div>
+
+    <button class="add-button" (click)="openCreateForm()">
+      <i class="bi bi-plus-lg"></i>
+      Add New Habit
+    </button>
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage()) {
+    <div class="alert success-alert">
+      <i class="bi bi-check-circle-fill"></i>
+      {{ successMessage() }}
+      <button (click)="successMessage.set('')">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert error-alert">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      {{ errorMessage() }}
+      <button (click)="errorMessage.set('')">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+
+  <!-- Summary -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon purple">
+        <i class="bi bi-list-check"></i>
+      </div>
+      <div>
+        <span>Total Habits</span>
+        <h2>{{ totalHabits() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <i class="bi bi-grid"></i>
+      </div>
+      <div>
+        <span>Categories</span>
+        <h2>{{ activeCategories() }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <div class="loader"></div>
+      <p>Loading your habits...</p>
+    </div>
+  }
+
+  <!-- Habit List -->
+  @else {
+
+    @if (habits().length > 0) {
+
+      <div class="section-heading">
+        <div>
+          <h2>Your Daily Habits</h2>
+          <p>Manage the routines you want to build.</p>
+        </div>
+
+        <span class="habit-count">
+          {{ totalHabits() }} habits
+        </span>
+      </div>
+
+      <div class="habit-grid">
+
+        @for (habit of habits(); track habit.id) {
+
+          <div class="habit-card">
+
+            <div class="habit-card-top">
+
+              <div class="category-icon">
+                <i [class]="'bi ' + getCategoryIcon(habit.category)"></i>
+              </div>
+
+              <div class="habit-actions">
+                <button
+                  class="icon-button edit-button"
+                  title="Edit habit"
+                  (click)="openEditForm(habit)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+
+                <button
+                  class="icon-button delete-button"
+                  title="Delete habit"
+                  (click)="deleteHabit(habit)">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+
+            </div>
+
+            <div class="habit-details">
+              <span class="category-label">
+                {{ habit.category }}
+              </span>
+
+              <h3>{{ habit.name }}</h3>
+
+              <p class="habit-description">
+                {{ habit.description || 'No description added.' }}
+              </p>
+            </div>
+
+            <div class="habit-footer">
+              <div class="goal-info">
+                <i class="bi bi-bullseye"></i>
+                <span>
+                  Daily goal:
+                  <strong>{{ habit.dailyGoal }} {{ habit.unit }}</strong>
+                </span>
+              </div>
+
+              <span class="active-status">
+                <span class="status-dot"></span>
+                Active
+              </span>
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <i class="bi bi-moon-stars"></i>
+        </div>
+
+        <h2>No habits yet</h2>
+
+        <p>
+          Every great routine starts with one small step.
+          Create your first habit and begin your journey.
+        </p>
+
+        <button class="add-button" (click)="openCreateForm()">
+          <i class="bi bi-plus-lg"></i>
+          Create Your First Habit
+        </button>
+
+      </div>
+
+    }
+
+  }
+
+  <!-- Create / Edit Modal -->
+  @if (showForm()) {
+
+    <div class="modal-backdrop" (click)="closeForm()">
+
+      <div class="habit-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+
+          <div>
+            <span class="page-label">
+              {{ editingHabit() ? 'UPDATE ROUTINE' : 'NEW ROUTINE' }}
+            </span>
+
+            <h2>
+              {{ editingHabit() ? 'Edit Habit' : 'Create a Habit' }}
+            </h2>
+
+            <p>Define a routine you want to build.</p>
+          </div>
+
+          <button
+            class="close-button"
+            (click)="closeForm()"
+            [disabled]="isSaving()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+
+        </div>
+
+        <form [formGroup]="habitForm" (ngSubmit)="saveHabit()">
+
+          <div class="form-group">
+            <label for="name">Habit Name</label>
+
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              placeholder="e.g. Drink Water"
+              maxlength="100">
+
+            @if (habitForm.controls.name.touched &&
+                 habitForm.controls.name.invalid) {
+              <small class="validation-error">
+                Please enter a valid habit name.
+              </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+
+            <textarea
+              id="description"
+              formControlName="description"
+              placeholder="Why do you want to build this habit?"
+              rows="3"
+              maxlength="500">
+            </textarea>
+          </div>
+
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="category">Category</label>
+
+              <select id="category" formControlName="category">
+                @for (category of categories; track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="dailyGoal">Daily Goal</label>
+
+              <input
+                id="dailyGoal"
+                type="number"
+                formControlName="dailyGoal"
+                min="1">
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label for="unit">Goal Unit</label>
+
+            <input
+              id="unit"
+              type="text"
+              formControlName="unit"
+              placeholder="e.g. Glasses, Minutes, Pages">
+          </div>
+
+          <div class="modal-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeForm()"
+              [disabled]="isSaving()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="submit-button"
+              [disabled]="isSaving()">
+
+              @if (isSaving()) {
+                <span class="button-loader"></span>
+                Saving...
+              } @else {
+                <i class="bi bi-check-lg"></i>
+                {{ editingHabit() ? 'Save Changes' : 'Create Habit' }}
+              }
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
